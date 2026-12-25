@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Te invito a amarnos hoy — App Celular (Prototipo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            celeste: {
+              50: '#f1f8fe',
+              100: '#e2f1fc',
+              200: '#c1e0f8',
+              300: '#98c7ef',
+              400: '#74acdf',
+              500: '#4f94d4',
+              600: '#2f72b5',
+            },
+            sol: {
+              50: '#fffbeb',
+              100: '#fff3c4',
+              200: '#ffe588',
+              300: '#ffd54f',
+              400: '#f6c431',
+              500: '#d99e00',
+            },
+            tinta: '#16324f',
+            suave: '#4b6580',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #dff0fc 0%, #f4faff 32%, #ffffff 68%, #fff8df 100%);
+      color: #16324f;
+      background-attachment: fixed;
+    }
+
+    .arg-band {
+      height: 6px;
+      background: linear-gradient(90deg, #74acdf 0%, #74acdf 34%, #ffffff 34%, #ffffff 66%, #74acdf 66%, #74acdf 100%);
+      position: relative;
+      box-shadow: 0 1px 6px rgba(47, 114, 181, 0.16);
+    }
+    .arg-band::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #f6c431;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(246, 196, 49, 0.75);
+    }
+
+    .card-white {
+      background: #ffffff;
+      border: 1px solid #cce3f6;
+      box-shadow: 0 8px 24px rgba(47, 114, 181, 0.08);
+    }
+    .card-celeste {
+      background: #edf6fd;
+      border: 1px solid #b9dbf5;
+      box-shadow: 0 6px 20px rgba(47, 114, 181, 0.07);
+    }
+    .card-sol {
+      background: #fff9e2;
+      border: 1px solid #f7dc84;
+      box-shadow: 0 6px 20px rgba(217, 158, 0, 0.09);
+    }
+
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid #cce3f6;
+      box-shadow: 0 -6px 24px rgba(47, 114, 181, 0.10);
+    }
+    .nav-btn.active {
+      color: #2f72b5;
+      background: #edf6fd;
+    }
+    .nav-btn.active .nav-dot {
+      opacity: 1;
+    }
+    .subtab-btn.active {
+      background: #74acdf;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(79, 148, 212, 0.3);
+    }
+
+    .mood-chip.active, .checkin-btn.active {
+      background: #f6c431;
+      color: #16324f;
+      border-color: #e2af18;
+    }
+
+    .pulse-dot {
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #16324f;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      font-weight: 600;
