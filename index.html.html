@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Te invito a amarnos hoy — App Celular (Prototipo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            celeste: {
+              50: '#f1f8fe',
+              100: '#e2f1fc',
+              200: '#c1e0f8',
+              300: '#98c7ef',
+              400: '#74acdf',
+              500: '#4f94d4',
+              600: '#2f72b5',
+            },
+            sol: {
+              50: '#fffbeb',
+              100: '#fff3c4',
+              200: '#ffe588',
+              300: '#ffd54f',
+              400: '#f6c431',
+              500: '#d99e00',
+            },
+            tinta: '#16324f',
+            suave: '#4b6580',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #dff0fc 0%, #f4faff 32%, #ffffff 68%, #fff8df 100%);
+      color: #16324f;
+      background-attachment: fixed;
+    }
+
+    .arg-band {
+      height: 6px;
+      background: linear-gradient(90deg, #74acdf 0%, #74acdf 34%, #ffffff 34%, #ffffff 66%, #74acdf 66%, #74acdf 100%);
+      position: relative;
+      box-shadow: 0 1px 6px rgba(47, 114, 181, 0.16);
+    }
+    .arg-band::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #f6c431;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(246, 196, 49, 0.75);
+    }
+
+    .card-white {
+      background: #ffffff;
+      border: 1px solid #cce3f6;
+      box-shadow: 0 8px 24px rgba(47, 114, 181, 0.08);
+    }
+    .card-celeste {
+      background: #edf6fd;
+      border: 1px solid #b9dbf5;
+      box-shadow: 0 6px 20px rgba(47, 114, 181, 0.07);
+    }
+    .card-sol {
+      background: #fff9e2;
+      border: 1px solid #f7dc84;
+      box-shadow: 0 6px 20px rgba(217, 158, 0, 0.09);
+    }
+
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid #cce3f6;
+      box-shadow: 0 -6px 24px rgba(47, 114, 181, 0.10);
+    }
+    .nav-btn.active {
+      color: #2f72b5;
+      background: #edf6fd;
+    }
+    .nav-btn.active .nav-dot {
+      opacity: 1;
+    }
+    .subtab-btn.active {
+      background: #74acdf;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(79, 148, 212, 0.3);
+    }
+
+    .mood-chip.active, .checkin-btn.active {
+      background: #f6c431;
+      color: #16324f;
+      border-color: #e2af18;
+    }
+
+    .pulse-dot {
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #16324f;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 28px rgba(22, 50, 79, 0.28);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 60;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="arg-band sticky top-0 z-40" aria-hidden="true"></div>
+
+  <!-- Mobile App Shell -->
+  <div class="max-w-md mx-auto px-3.5 pt-4 pb-24">
+    <!-- Top Mini Bar -->
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-sol-100 text-tinta border border-sol-300">
+        🔒 Privado · Prototipo celular
+      </span>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="editNamesBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white text-celeste-600 border border-celeste-200">
+          <span id="coupleNamesDisplay">Yo & Mi marido</span> ✎
+        </button>
+        <button type="button" id="openInviteBtn" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-celeste-400 text-white" title="Invitar a otra pareja">
+          💌
+        </button>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="text-center mb-4">
+      <h1 class="font-serif text-[26px] font-bold tracking-tight text-tinta leading-tight">
+        Te invito a amarnos hoy <span class="text-sol-400">☀️</span>
+      </h1>
+      <p class="text-xs text-suave mt-1">
+        Celeste, blanco y sol · Networking íntimo para los dos
+      </p>
+    </header>
+
+    <!-- Live Presence Switcher Bar -->
+    <section class="card-white rounded-2xl p-3 mb-4">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-celeste-600">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+          En línea / Última vez
+        </span>
+        <div class="flex items-center gap-1 bg-celeste-50 p-0.5 rounded-full border border-celeste-200 text-[10px]">
+          <button type="button" data-actor="yo" class="actor-btn px-2.5 py-0.5 rounded-full font-bold bg-celeste-400 text-white">Yo</button>
+          <button type="button" data-actor="pareja" class="actor-btn px-2.5 py-0.5 rounded-full font-semibold text-tinta">Mi marido</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2" id="presenceCards"></div>
+    </section>
+
+    <!-- ==================== TAB 1: HOY ==================== -->
+    <section id="viewHoy" class="space-y-4">
+      <!-- Foto del momento (¿Qué estoy haciendo? / Foto nuestra) -->
+      <div class="card-white rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-tinta leading-tight">Foto del momento</h2>
+            <p class="text-[11px] text-suave">Subí qué estás haciendo ahora o una foto nuestra.</p>
+          </div>
+          <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-sol-400 hover:bg-sol-300 text-tinta text-xs font-bold transition">
+            📸 Subir foto
+            <input id="photoUploadInput" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <form id="photoCaptionForm" class="hidden space-y-2 p-2.5 rounded-xl bg-celeste-50 border border-celeste-200">
+          <img id="photoPreviewImg" alt="Vista previa" class="w-full max-h-52 object-cover rounded-xl" />
+          <input id="photoCaptionInput" type="text" placeholder="Ej: Mate cocido con leche listo para vos..." class="w-full rounded-xl bg-white border border-celeste-200 px-3 py-2 text-xs text-tinta focus:outline-none focus:border-celeste-500" />
+          <div class="flex gap-2">
+            <button type="button" id="cancelPhotoBtn" class="flex-1 py-1.5 rounded-full bg-white border border-celeste-200 text-xs font-semibold text-tinta">Cancelar</button>
+            <button type="submit" class="flex-1 py-1.5 rounded-full bg-celeste-400 text-white text-xs font-bold">Publicar</button>
+          </div>
+        </form>
+
+        <div id="momentsFeed" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Clima de hoy (mate cocido con leche, liviano, ermitaño) -->
+      <div class="card-celeste rounded-2xl p-3.5 text-center">
+        <div class="flex flex-wrap justify-center gap-1.5">
+          <button type="button" data-mood="cocido" class="mood-chip active px-3 py-1 rounded-full text-[11px] font-semibold border border-celeste-200 bg-white text-tinta">
+            ☕ Mate cocido + galletitas
+          </button>
+          <button type="button" data-mood="liviano" class="mood-chip px-3 py-1 rounded-full text-[11px] font-semibold border border-celeste-200 bg-white text-tinta">
+            🥗 Comida liviana
+          </button>
+          <button type="button" data-mood="ermitano" class="mood-chip px-3 py-1 rounded-full text-[11px] font-semibold border border-celeste-200 bg-white text-tinta">
+            🛋️ Ermitaño
+          </button>
+        </div>
+        <p id="moodTip" class="text-[11px] text-tinta/80 mt-2 italic"></p>
+      </div>
+
+      <!-- Check-in: ¿Cómo estás hoy? -->
+      <div class="card-white rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <h2 class="font-serif text-lg font-bold text-tinta">¿Cómo estás hoy?</h2>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sol-100 text-tinta border border-sol-200">Sin vueltas</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <button type="button" data-checkin="bien" class="checkin-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-celeste-200 bg-celeste-50 text-tinta">🙂 Bien</button>
+          <button type="button" data-checkin="fiaca" class="checkin-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-celeste-200 bg-celeste-50 text-tinta">😴 Fiaca</button>
+          <button type="button" data-checkin="cargado" class="checkin-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-celeste-200 bg-celeste-50 text-tinta">😵‍💫 Pasado/a</button>
+          <button type="button" data-checkin="ermitano" class="checkin-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-celeste-200 bg-celeste-50 text-tinta">🛋️ Ermitaño</button>
+          <button type="button" data-checkin="mimito" class="checkin-btn px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-celeste-200 bg-celeste-50 text-tinta">🤍 Abrazo</button>
+        </div>
+        <div class="rounded-xl bg-sol-50 border border-sol-200 p-3 flex items-center justify-between gap-2">
+          <p id="suggestedMsg" class="text-xs text-tinta italic flex-1"></p>
+          <button type="button" id="copyCheckinMsgBtn" class="shrink-0 px-3 py-1.5 rounded-full bg-sol-400 text-tinta text-[11px] font-bold">Copiar</button>
+        </div>
+      </div>
+
+      <!-- Últimos gestos -->
+      <div class="card-white rounded-2xl p-4">
+        <h3 class="font-serif text-base font-bold text-tinta mb-2">Últimos gestos</h3>
+        <div id="activityFeed" class="space-y-2"></div>
+      </div>
+
+      <!-- Reels de TikTok + Hábitos -->
+      <div class="card-white rounded-2xl p-4 space-y-3">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-tinta">Reels de TikTok</h3>
+          <p class="text-[11px] text-suave">Recordatorios de actividades y cuidados del día.</p>
+        </div>
+        <form id="addReelForm" class="space-y-2">
+          <input id="reelTitleInput" type="text" required placeholder="Ej: Reel para destrabar fiaca" class="w-full rounded-xl bg-celeste-50 border border-celeste-200 px-3 py-2 text-xs text-tinta" />
+          <div class="flex gap-1.5">
+            <input id="reelUrlInput" type="url" placeholder="Link TikTok (opcional)" class="flex-1 rounded-xl bg-celeste-50 border border-celeste-200 px-3 py-2 text-xs text-tinta" />
+            <select id="reelTagInput" class="rounded-xl bg-celeste-50 border border-celeste-200 px-2 py-2 text-[11px] font-semibold text-tinta">
+              <option value="Día">⏰ Día</option>
+              <option value="Pareja">🤍 Pareja</option>
+              <option value="Anti-fiaca">⚡ Anti-fiaca</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2 rounded-full bg-celeste-400 text-white text-xs font-bold">+ Guardar reel</button>
+        </form>
+        <div id="reelsList" class="space-y-2"></div>
+      </div>
+
+      <div class="card-sol rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-lg font-bold text-tinta">Hábitos del día</h3>
+          <span id="habitCounter" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-tinta border border-sol-300">0/4</span>
+        </div>
+        <div id="habitsList" class="space-y-1.5"></div>
+        <form id="addHabitForm" class="flex gap-1.5">
+          <input id="habitInput" type="text" placeholder="Nuevo hábito chiquito..." class="flex-1 rounded-xl bg-white border border-sol-300 px-3 py-1.5 text-xs text-tinta" />
+          <button type="submit" class="px-3 py-1.5 rounded-xl bg-tinta text-white text-xs font-bold">Sumar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CASA (CONVIVENCIA & LIMPIEZA) ==================== -->
+    <section id="viewCasa" class="hidden space-y-4">
+      <div class="card-white rounded-2xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-celeste-600">Reglas de la convivencia</p>
+            <h2 class="font-serif text-xl font-bold text-tinta">Limpieza y acuerdos</h2>
+          </div>
+          <span id="choreCounter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sol-100 text-tinta border border-sol-300">0/6</span>
+        </div>
+        <p class="text-xs text-suave mb-3">
+          Para no discutir ni patearlo: tocá el responsable para rotar el turno y marcá cuando ya quedó listo.
+        </p>
+
+        <div id="choresList" class="space-y-2.5 mb-4"></div>
+
+        <form id="addChoreForm" class="space-y-2 pt-3 border-t border-celeste-100">
+          <p class="text-xs font-bold text-tinta">Sumar nueva tarea o acuerdo</p>
+          <div class="flex gap-1.5">
+            <input id="choreNameInput" type="text" required placeholder="Ej: Heladera / Cocina" class="flex-1 rounded-xl bg-celeste-50 border border-celeste-200 px-3 py-2 text-xs text-tinta" />
+            <input id="choreFreqInput" type="text" placeholder="Ej: Semanal" class="w-24 rounded-xl bg-celeste-50 border border-celeste-200 px-2.5 py-2 text-xs text-tinta" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-full bg-celeste-400 text-white text-xs font-bold">+ Agregar tarea</button>
+        </form>
+      </div>
+
+      <div class="card-sol rounded-2xl p-4 space-y-2">
+        <h3 class="font-serif text-base font-bold text-tinta">Acuerdos de buena onda</h3>
+        <div id="rulesList" class="space-y-1.5"></div>
+        <form id="addRuleForm" class="flex gap-1.5 pt-1">
+          <input id="ruleInput" type="text" placeholder="Ej: Sin acumular platos a la noche" class="flex-1 rounded-xl bg-white border border-sol-300 px-3 py-1.5 text-xs text-tinta" />
+          <button type="submit" class="px-3 py-1.5 rounded-xl bg-tinta text-white text-xs font-bold">Sumar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FECHAS IMPORTANTES & APRENDIZAJES ==================== -->
+    <section id="viewFechas" class="hidden space-y-4">
+      <!-- Fechas importantes + countdown -->
+      <div class="card-sol rounded-2xl p-4 space-y-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-celeste-600">Para no olvidarnos</p>
+          <h2 class="font-serif text-xl font-bold text-tinta">Fechas importantes</h2>
+        </div>
+        <div id="datesList" class="space-y-2"></div>
+        <form id="addDateForm" class="space-y-2 pt-2 border-t border-sol-200">
+          <div class="flex gap-1.5">
+            <input id="dateTitleInput" type="text" required placeholder="Ej: Nuestro aniversario" class="flex-1 rounded-xl bg-white border border-sol-300 px-3 py-2 text-xs text-tinta" />
+            <input id="dateValueInput" type="date" required class="rounded-xl bg-white border border-sol-300 px-2 py-2 text-xs text-tinta" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-full bg-sol-400 text-tinta text-xs font-bold">+ Guardar fecha importante</button>
+        </form>
+      </div>
+
+      <!-- Calendario de aprendizajes -->
+      <div class="card-white rounded-2xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 id="calMonthLabel" class="font-serif text-lg font-bold text-tinta">Diciembre 2026</h3>
+          <div class="flex gap-1">
+            <button type="button" id="calPrevBtn" class="px-2.5 py-1 rounded-full bg-celeste-50 border border-celeste-200 text-xs font-bold text-tinta">←</button>
+            <button type="button" id="calNextBtn" class="px-2.5 py-1 rounded-full bg-celeste-50 border border-celeste-200 text-xs font-bold text-tinta">→</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-celeste-600 mb-1">
+          <div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div>
+        </div>
+        <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+      </div>
+
+      <div class="card-celeste rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 id="selectedDayTitle" class="font-serif text-base font-bold text-tinta">Aprendizajes del día</h3>
+          <span id="selectedDayCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-celeste-600 border border-celeste-200">0</span>
+        </div>
+        <div id="dayLearningsList" class="space-y-2"></div>
+        <form id="addLearningForm" class="flex gap-1.5">
+          <input id="learningInput" type="text" required placeholder="¿Qué aprendiste del otro hoy?" class="flex-1 rounded-xl bg-white border border-celeste-200 px-3 py-2 text-xs text-tinta" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-sol-400 text-tinta text-xs font-bold">Guardar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MENTE (INTELECTUAL + PREGUNTAS) ==================== -->
+    <section id="viewMente" class="hidden space-y-4">
+      <div class="flex gap-1.5 p-1 rounded-full bg-white border border-celeste-200">
+        <button type="button" id="subIntelectualBtn" class="subtab-btn active flex-1 py-1.5 rounded-full text-xs font-bold transition">🧠 Intelectual</button>
+        <button type="button" id="subPreguntasBtn" class="subtab-btn flex-1 py-1.5 rounded-full text-xs font-bold text-suave transition">💬 18 Preguntas</button>
+      </div>
+
+      <!-- Sub: Intelectual -->
+      <div id="subIntelectualView" class="card-white rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif text-xl font-bold text-tinta">Rincón intelectual</h2>
+          <button type="button" id="randomIdeaBtn" class="px-3 py-1 rounded-full bg-sol-400 text-tinta text-xs font-bold">💡 Al azar</button>
+        </div>
+        <div class="card-celeste rounded-2xl p-4">
+          <span id="featuredIdeaTag" class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white text-celeste-600 border border-celeste-200 mb-1.5">Debate</span>
+          <p id="featuredIdeaText" class="font-serif text-lg font-semibold text-tinta leading-snug"></p>
+        </div>
+        <form id="addIdeaForm" class="space-y-2">
+          <input id="ideaTextInput" type="text" required placeholder="Tema, libro, podcast o debate..." class="w-full rounded-xl bg-celeste-50 border border-celeste-200 px-3 py-2 text-xs text-tinta" />
+          <div class="flex gap-1.5">
+            <select id="ideaCatInput" class="flex-1 rounded-xl bg-celeste-50 border border-celeste-200 px-2.5 py-2 text-xs font-semibold text-tinta">
+              <option value="Debate tranqui">💭 Debate tranqui</option>
+              <option value="Libro / Nota">📚 Libro / Nota</option>
+              <option value="Podcast / Video">🎧 Podcast / Video</option>
+              <option value="Psicología">🧩 Psicología</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-celeste-400 text-white text-xs font-bold">+ Sumar</button>
+          </div>
+        </form>
+        <div id="ideasGrid" class="space-y-2"></div>
+      </div>
+
+      <!-- Sub: 18 Preguntas -->
+      <div id="subPreguntasView" class="hidden space-y-3">
+        <div class="flex items-center gap-2 px-1">
+          <span id="qCounterLabel" class="text-xs font-bold text-celeste-600">1 / 18</span>
+          <div class="flex-1 h-2 bg-celeste-100 rounded-full overflow-hidden">
+            <div id="qProgressBar" class="h-full bg-gradient-to-r from-celeste-400 to-sol-400 rounded-full" style="width: 5.5%;"></div>
+          </div>
+          <button type="button" id="toggleListBtn" class="text-[11px] font-semibold text-celeste-600 underline">Ver todas</button>
+        </div>
+
+        <div id="questionCardWrap" class="card-white rounded-2xl p-5 text-center">
+          <div class="flex items-center justify-between mb-4">
+            <span id="qBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-celeste-100 text-celeste-600">Pregunta 1</span>
+            <button type="button" id="qDoneBtn" class="px-3 py-1 rounded-full text-[11px] font-bold border">
+              <span id="qDoneIcon">○</span> <span id="qDoneText">Charlada</span>
+            </button>
+          </div>
+          <p id="qText" class="font-serif text-xl font-semibold text-tinta min-h-[100px] flex items-center justify-center"></p>
+          <textarea id="qNoteInput" rows="2" placeholder="Anotá una frase o aprendizaje..." class="mt-4 w-full rounded-xl bg-celeste-50 border border-celeste-200 px-3 py-2 text-xs text-tinta resize-none"></textarea>
+          <div class="mt-4 flex justify-center gap-2">
+            <button type="button" id="prevQBtn" class="px-3.5 py-2 rounded-full bg-celeste-50 border border-celeste-200 text-xs font-bold text-tinta">←</button>
+            <button type="button" id="randomQBtn" class="px-4 py-2 rounded-full bg-sol-400 text-tinta text-xs font-bold">🎲 Al azar</button>
+            <button type="button" id="nextQBtn" class="px-3.5 py-2 rounded-full bg-celeste-50 border border-celeste-200 text-xs font-bold text-tinta">→</button>
+          </div>
+        </div>
+
+        <div id="questionsListWrap" class="hidden card-white rounded-2xl p-3 space-y-2">
+          <div class="flex justify-between items-center px-1">
+            <span class="font-serif font-bold text-tinta">Todas</span>
+            <button type="button" id="closeListBtn" class="text-xs font-semibold text-celeste-600">Volver</button>
+          </div>
+          <div id="questionsList" class="space-y-1.5 max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: PLANES (RETOS + OPCIONES) ==================== -->
+    <section id="viewPlanes" class="hidden space-y-4">
+      <div class="card-sol rounded-2xl p-4">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-celeste-600">Ruleta tranqui en casa</p>
+            <h2 id="activeChallengeTitle" class="font-serif text-xl font-bold text-tinta">Tocá para sortear</h2>
+          </div>
+          <span id="activeChallengeNum" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-celeste-600 border border-sol-300">#--</span>
+        </div>
+        <p id="activeChallengeDesc" class="text-xs text-tinta/85 mb-3"></p>
+
+        <div id="timerBox" class="hidden mb-3 p-2.5 rounded-xl bg-white border border-sol-300 flex items-center justify-between">
+          <span id="timerDisplay" class="font-mono text-xl font-bold text-tinta">01:00</span>
+          <div class="flex gap-1.5">
+            <button type="button" id="timerStartBtn" class="px-3 py-1 rounded-full bg-celeste-400 text-white text-xs font-bold">Iniciar</button>
+            <button type="button" id="timerResetBtn" class="px-3 py-1 rounded-full bg-celeste-50 text-tinta border border-celeste-200 text-xs font-semibold">Reiniciar</button>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" id="spinChallengeBtn" class="flex-1 py-2 rounded-full bg-celeste-400 text-white text-xs font-bold">🎲 Sortear reto</button>
+          <button type="button" id="activeChallengeDoneBtn" class="hidden px-4 py-2 rounded-full bg-white border border-celeste-300 text-celeste-600 text-xs font-bold">✓ Hecho</button>
+        </div>
+      </div>
+
+      <div class="flex gap-1.5">
+        <button type="button" data-filter="all" class="filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-celeste-400 text-white">Todos</button>
+        <button type="button" data-filter="pending" class="filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-celeste-200 text-suave">Pendientes</button>
+        <button type="button" data-filter="done" class="filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-celeste-200 text-suave">Hechos</button>
+      </div>
+
+      <div id="challengesGrid" class="space-y-2.5"></div>
+
+      <div class="card-celeste rounded-2xl p-4 flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-tinta">Opciones del prototipo</span>
+        <div class="flex gap-1.5">
+          <button type="button" id="copyJsonBtn" class="px-3 py-1.5 rounded-full bg-white border border-celeste-200 text-[11px] font-bold text-tinta">Copiar JSON</button>
+          <button type="button" id="resetDataBtn" class="px-3 py-1.5 rounded-full bg-red-50 border border-red-200 text-[11px] font-bold text-red-700">Reiniciar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fixed Bottom Navigation (Phone App Style) -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-40">
+    <div class="max-w-md mx-auto grid grid-cols-5 gap-1 px-2 py-1.5">
+      <button type="button" id="navHoy" class="nav-btn active flex flex-col items-center py-1.5 rounded-xl text-suave transition">
+        <span class="text-lg leading-none">☀️</span>
+        <span class="text-[10px] font-bold mt-1">Hoy</span>
+      </button>
+      <button type="button" id="navCasa" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-suave transition">
+        <span class="text-lg leading-none">🏠</span>
+        <span class="text-[10px] font-bold mt-1">Casa</span>
+      </button>
+      <button type="button" id="navFechas" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-suave transition">
+        <span class="text-lg leading-none">📅</span>
+        <span class="text-[10px] font-bold mt-1">Fechas</span>
+      </button>
+      <button type="button" id="navMente" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-suave transition">
+        <span class="text-lg leading-none">🧠</span>
+        <span class="text-[10px] font-bold mt-1">Mente</span>
+      </button>
+      <button type="button" id="navPlanes" class="nav-btn flex flex-col items-center py-1.5 rounded-xl text-suave transition">
+        <span class="text-lg leading-none">🎲</span>
+        <span class="text-[10px] font-bold mt-1">Planes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Edit Couple Names Modal -->
+  <div id="namesModal" class="hidden fixed inset-0 z-50 bg-tinta/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-white rounded-3xl p-5 max-w-xs w-full">
+      <h3 class="font-serif text-lg font-bold text-tinta mb-3 text-center">¿Cómo se llaman?</h3>
+      <form id="namesForm" class="space-y-2.5">
+        <input id="nameInput1" type="text" placeholder="Tu nombre" maxlength="20" class="w-full rounded-xl bg-celeste-50 border border-celeste-200 px-3 py-2 text-sm text-tinta" />
+        <input id="nameInput2" type="text" placeholder="El nombre de tu marido" maxlength="20" class="w-full rounded-xl bg-celeste-50 border border-celeste-200 px-3 py-2 text-sm text-tinta" />
+        <div class="flex gap-2 pt-1">
+          <button type="button" id="cancelNamesBtn" class="flex-1 py-2 rounded-full bg-celeste-50 text-tinta text-xs font-semibold border border-celeste-200">Cancelar</button>
+          <button type="submit" class="flex-1 py-2 rounded-full bg-sol-400 text-tinta text-xs font-bold">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Invite Modal -->
+  <div id="inviteModal" class="hidden fixed inset-0 z-50 bg-tinta/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-white rounded-3xl p-5 max-w-xs w-full">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="font-serif text-lg font-bold text-tinta">Invitar otra pareja</h3>
+        <button type="button" id="closeInviteBtn" class="text-suave px-1">✕</button>
+      </div>
+      <textarea id="inviteMessageBox" rows="4" readonly class="w-full rounded-xl bg-celeste-50 border border-celeste-200 px-3 py-2 text-xs text-tinta resize-none mb-3">¡Che! Estamos probando la idea de una app privada para parejas: “Te invito a amarnos hoy” ☀️ Tiene fotos del momento, reglas de convivencia, fechas importantes, rincón intelectual y retos tranqui.</textarea>
+      <div class="flex gap-2">
+        <button type="button" id="copyInviteBtn" class="flex-1 py-2 rounded-full bg-celeste-400 text-white text-xs font-bold">Copiar</button>
+        <a href="https://wa.me/?text=%C2%A1Che!%20Estamos%20probando%20%E2%80%9CTe%20invito%20a%20amarnos%20hoy%E2%80%9D%20%E2%98%80%EF%B8%8F" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 rounded-full bg-emerald-500 text-white text-xs font-bold">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-tinta/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-white rounded-3xl p-5 max-w-xs w-full text-center">
+      <h3 class="font-serif text-lg font-bold text-tinta mb-2">¿Reiniciar la prueba?</h3>
+      <p class="text-xs text-suave mb-4">Se borran los datos guardados en este celular.</p>
+      <div class="flex gap-2">
+        <button type="button" id="cancelResetBtn" class="flex-1 py-2 rounded-full bg-celeste-50 text-tinta border border-celeste-200 text-xs font-semibold">Cancelar</button>
+        <button type="button" id="confirmResetBtn" class="flex-1 py-2 rounded-full bg-red-600 text-white text-xs font-bold">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'te_invito_amarnos_hoy_mobile_v3';
+
+      const MOOD_TIPS = {
+        cocido: 'Mate cocido con leche bien calentito, galletitas dulces y cero apuro.',
+        liviano: 'Algo rico, liviano y sin grasa para comer tranquilos.',
+        ermitano: 'Puertas adentro, ropa cómoda y presencia sin presión social.'
+      };
+      const CHECKIN_MESSAGES = {
+        bien: 'Amor, hoy vengo bien y tranqui. ¿Vos cómo estás? Te invito a amarnos hoy 🤍',
+        fiaca: 'Hoy estoy con bastante fiaca. ¿Sale mate cocido con leche más tarde? ☕',
+        cargado: 'Hoy estoy pasado/a de vueltas y me cuesta expresarlo. ¿Cómo venís vos? 🤍',
+        ermitano: 'Hoy estoy en modo ermitaño total, tranqui en casa. ¿Vos cómo estás? 🛋️',
+        mimito: 'Me cuesta decirlo, pero hoy necesito un abrazo tranqui y estar cerca. 🤍'
+      };
+      const CHECKIN_LABELS = {
+        bien: 'Bien y tranqui', fiaca: 'Con fiaca', cargado: 'Pasado/a de vueltas',
+        ermitano: 'Modo ermitaño', mimito: 'Necesita un abrazo'
+      };
+
+      const DEFAULT_CHORES = [
+        { id: 'c1', name: 'La pieza', freq: 'Semanal', owner: 'ambos', done: false },
+        { id: 'c2', name: 'El mueble', freq: 'Semanal', owner: 'yo', done: false },
+        { id: 'c3', name: 'La tele', freq: 'Quincenal', owner: 'pareja', done: false },
+        { id: 'c4', name: 'Las ventanas', freq: 'Mensual', owner: 'ambos', done: false },
+        { id: 'c5', name: 'El baño', freq: 'Semanal', owner: 'yo', done: false },
+        { id: 'c6', name: 'La compu', freq: 'Quincenal', owner: 'pareja', done: false }
+      ];
+
+      const DEFAULT_RULES = [
+        { id: 'rl1', text: 'Avisar sin reproches cuando estamos cansados o con fiaca.' },
+        { id: 'rl2', text: 'Rotar los turnos de limpieza para que no recaiga siempre en uno.' },
+        { id: 'rl3', text: 'Anotar en la app si descubrimos algo nuevo del otro.' }
+      ];
+
+      const DEFAULT_QUESTIONS = [
+        { id: 1, text: '¿Qué pequeño gesto te hace sentir más querido/a de verdad?' },
+        { id: 2, text: '¿Qué parte tuya sentís que todavía no conozco del todo?' },
+        { id: 3, text: '¿Qué momento conmigo te hizo pensar que lo nuestro iba en serio?' },
+        { id: 4, text: '¿Qué sueño tenés que casi nunca contás porque te parece demasiado grande?' },
+        { id: 5, text: '¿Cómo sería para vos una vida realmente feliz dentro de cinco años?' },
+        { id: 6, text: '¿Qué necesitás de mí cuando estás mal y no sabés cómo pedirlo?' },
+        { id: 7, text: '¿Qué parte de tu infancia creés que más influye en tu forma de amar?' },
+        { id: 8, text: '¿Qué inseguridad te cuesta más admitir dentro de una relación?' },
+        { id: 9, text: '¿Qué miedo tenés sobre el amor que casi nunca decís en voz alta?' },
+        { id: 10, text: '¿Qué cosa te cuesta perdonar aunque quieras hacerlo?' },
+        { id: 11, text: '¿Cuándo te sentiste más seguro/a conmigo?' },
+        { id: 12, text: '¿Qué cambiarías de nuestra relación si supieras que no me lo voy a tomar como un ataque?' },
+        { id: 13, text: '¿Cuál fue el momento en el que más orgulloso/a te has sentido de nosotros?' },
+        { id: 14, text: '¿Qué creés que todavía tenemos que aprender como pareja?' },
+        { id: 15, text: '¿Qué no querés que perdamos nunca aunque llevemos muchos años juntos?' },
+        { id: 16, text: '¿Qué tipo de vida te gustaría construir conmigo?' },
+        { id: 17, text: '¿Qué promesa te gustaría que nos hiciéramos y cumpliéramos de verdad?' },
+        { id: 18, text: 'Dentro de 10 años, ¿qué te gustaría poder decir “mirá, lo hicimos”?' }
+      ];
+
+      const DEFAULT_CHALLENGES = [
+        { id: '04', title: 'Cita exprés', desc: '10 minutos para armar una minicita en casa: mate cocido con leche, galletitas dulces o algo liviano.', timerSec: 600 },
+        { id: '05', title: 'Doblaje absurdo', desc: 'Escena de peli sin sonido e inventar las voces y diálogos.', timerSec: 0 },
+        { id: '06', title: 'Baile sorpresa', desc: 'Canción al azar y a bailar juntos hasta que termine.', timerSec: 0 },
+        { id: '13', title: 'Un minuto de miradas', desc: 'Frente a frente un minuto sin hablar ni apartar la mirada.', timerSec: 60 },
+        { id: '14', title: 'Cinco segundos', desc: 'Preguntas inesperadas con 5 segundos para responder.', timerSec: 5 },
+        { id: '15', title: 'Adiviná la canción', desc: 'Tarareen canciones que les recuerden a su historia.', timerSec: 0 },
+        { id: '19', title: 'Noche temática', desc: 'Elijan una peli o país y preparen comida liviana y sin grasa.', timerSec: 0 },
+        { id: '20', title: 'Degustación a ciegas', desc: 'Ojos cerrados y adivinar qué galletita dulce o fruta prueban.', timerSec: 0 },
+        { id: '21', title: 'Mensaje escondido', desc: 'Escondan un mensaje lindo en casa con tres pistas.', timerSec: 0 }
+      ];
+
+      const DEFAULT_IDEAS = [
+        { id: 'i1', cat: 'Debate tranqui', text: '¿Cambiamos más por decisión propia o por el entorno que armamos?' },
+        { id: 'i2', cat: 'Psicología', text: '¿Qué hábito automático nos hace procrastinar y cómo lo hackeamos juntos?' },
+        { id: 'i3', cat: 'Libro / Nota', text: 'Compartir una idea de un libro o artículo que me dejó pensando.' }
+      ];
+
+      const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+      function todayIso() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function defaultState() {
+        const now = Date.now();
+        const t = todayIso();
+        const nextYear = new Date().getFullYear() + 1;
+        return {
+          name1: 'Yo',
+          name2: 'Mi marido',
+          activeActor: 'yo',
+          presence: {
+            yo: { lastActive: now - 2 * 60 * 1000, lastAction: 'Entró a ver cómo estás' },
+            pareja: { lastActive: now - 25 * 60 * 1000, lastAction: 'Dejó un aprendizaje en el calendario' }
+          },
+          activityFeed: [
+            { id: 'a1', actor: 'pareja', text: 'Dejó una nota en el calendario de aprendizajes.', time: now - 25 * 60 * 1000 },
+            { id: 'a2', actor: 'yo', text: 'Actualizó el turno de limpieza de la compu y la tele.', time: now - 50 * 60 * 1000 }
+          ],
+          moments: [],
+          dates: [
+            { id: 'd1', title: 'San Valentín (ejemplo)', date: `${nextYear}-02-14` },
+            { id: 'd2', title: 'Nuestro aniversario (editá la fecha)', date: `${nextYear}-05-10` }
+          ],
+          chores: DEFAULT_CHORES.map((x) => Object.assign({}, x)),
+          rules: DEFAULT_RULES.map((x) => Object.assign({}, x)),
+          mood: 'cocido',
+          checkin: '',
+          calYear: new Date().getFullYear(),
+          calMonth: new Date().getMonth(),
+          selectedDate: t,
+          learnings: {
+            [t]: [{ id: 'l1', actor: 'pareja', text: 'Le gusta el mate cocido con leche bien tibio y las galletitas dulces.' }]
+          },
+          ideas: DEFAULT_IDEAS.map((x) => Object.assign({}, x)),
+          featuredIdeaIndex: 0,
+          questions: DEFAULT_QUESTIONS.slice(),
+          challenges: DEFAULT_CHALLENGES.slice(),
+          reels: [{ id: 'r1', title: 'Ejemplo: Reel sobre recordar preguntar ¿cómo estás?', url: '', tag: 'Pareja', seen: false }],
+          habits: [
+            { id: 'h1', text: 'Preguntarle al otro cómo está hoy', done: false },
+            { id: 'h2', text: 'Mate cocido con leche + galletitas dulces', done: false },
+            { id: 'h3', text: 'Destrabar 1 pendiente chiquito', done: false },
+            { id: 'h4', text: 'Comida liviana y sin grasa', done: false }
+          ],
+          doneQuestions: {},
+          notes: {},
+          doneChallenges: {},
+          currentQIndex: 0,
+          activeChallengeId: null,
+          challengeFilter: 'all'
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          return Object.assign(defaultState(), JSON.parse(raw));
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage full (e.g., large photo)
+        }
+      }
+
+      let state = loadState();
+      let pendingPhotoDataUrl = null;
+      let timerInterval = null;
+      let timerRemaining = 0;
+      let timerDuration = 0;
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function actorName(key) {
+        if (key === 'ambos') return 'Los dos';
+        return key === 'pareja' ? (state.name2 || 'Mi marido') : (state.name1 || 'Yo');
+      }
+
+      function relativeTime(ts) {
+        const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+        if (diffMin < 1) return 'Ahora';
+        if (diffMin < 60) return `${diffMin} min`;
+        const h = Math.floor(diffMin / 60);
+        if (h < 24) return `${h} h`;
+        return `${Math.floor(h / 24)} d`;
+      }
+
+      function recordActivity(text) {
+        const now = Date.now();
+        state.presence[state.activeActor] = { lastActive: now, lastAction: text };
+        state.activityFeed.unshift({ id: 'a' + now, actor: state.activeActor, text, time: now });
+        state.activityFeed = state.activityFeed.slice(0, 6);
+        saveState();
+        renderPresence();
+        renderActivityFeed();
+      }
+
+      function renderPresence() {
+        const wrap = document.getElementById('presenceCards');
+        wrap.innerHTML = '';
+        ['yo', 'pareja'].forEach((key) => {
+          const info = state.presence[key] || { lastActive: Date.now(), lastAction: 'Sin actividad' };
+          const isOnline = (Date.now() - info.lastActive) < 5 * 60 * 1000;
+          const card = document.createElement('div');
+          card.className = `rounded-xl p-2 border ${state.activeActor === key ? 'bg-celeste-50 border-celeste-400' : 'bg-white border-celeste-100'}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-tinta truncate">${escapeHtml(actorName(key))}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isOnline ? 'bg-emerald-100 text-emerald-700' : 'bg-sol-100 text-tinta'}">${relativeTime(info.lastActive)}</span>
+            </div>
+            <p class="text-[10px] text-suave truncate mt-0.5">${escapeHtml(info.lastAction)}</p>
+          `;
+          wrap.appendChild(card);
+        });
+        document.querySelectorAll('.actor-btn').forEach((btn) => {
+          const act = btn.getAttribute('data-actor');
+          const active = act === state.activeActor;
+          btn.className = active
+            ? 'actor-btn px-2.5 py-0.5 rounded-full font-bold bg-celeste-400 text-white'
+            : 'actor-btn px-2.5 py-0.5 rounded-full font-semibold text-tinta';
+          btn.textContent = actorName(act);
+        });
+      }
+
+      document.querySelectorAll('.actor-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeActor = btn.getAttribute('data-actor');
+          saveState();
+          renderPresence();
+          showToast(`Probando como ${actorName(state.activeActor)}`);
+        });
+      });
+
+      function renderNames() {
+        document.getElementById('coupleNamesDisplay').textContent = `${state.name1 || 'Yo'} & ${state.name2 || 'Mi marido'}`;
+        renderPresence();
+        renderChores();
+        renderActivityFeed();
+      }
+
+      // Navigation (Bottom Bar)
+      const navs = {
+        hoy: { btn: document.getElementById('navHoy'), view: document.getElementById('viewHoy') },
+        casa: { btn: document.getElementById('navCasa'), view: document.getElementById('viewCasa') },
+        fechas: { btn: document.getElementById('navFechas'), view: document.getElementById('viewFechas') },
+        mente: { btn: document.getElementById('navMente'), view: document.getElementById('viewMente') },
+        planes: { btn: document.getElementById('navPlanes'), view: document.getElementById('viewPlanes') }
+      };
+      function switchNav(name) {
+        Object.keys(navs).forEach((k) => {
+          navs[k].btn.classList.toggle('active', k === name);
+          navs[k].view.classList.toggle('hidden', k !== name);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      Object.keys(navs).forEach((k) => navs[k].btn.addEventListener('click', () => switchNav(k)));
+
+      // Subtabs inside Mente
+      const subIntBtn = document.getElementById('subIntelectualBtn');
+      const subPreBtn = document.getElementById('subPreguntasBtn');
+      subIntBtn.addEventListener('click', () => {
+        subIntBtn.classList.add('active'); subIntBtn.classList.remove('text-suave');
+        subPreBtn.classList.remove('active'); subPreBtn.classList.add('text-suave');
+        document.getElementById('subIntelectualView').classList.remove('hidden');
+        document.getElementById('subPreguntasView').classList.add('hidden');
+      });
+      subPreBtn.addEventListener('click', () => {
+        subPreBtn.classList.add('active'); subPreBtn.classList.remove('text-suave');
+        subIntBtn.classList.remove('active'); subIntBtn.classList.add('text-suave');
+        document.getElementById('subPreguntasView').classList.remove('hidden');
+        document.getElementById('subIntelectualView').classList.add('hidden');
+      });
+
+      // Photo of the Moment
+      document.getElementById('photoUploadInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          pendingPhotoDataUrl = ev.target.result;
+          document.getElementById('photoPreviewImg').src = pendingPhotoDataUrl;
+          document.getElementById('photoCaptionForm').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+      document.getElementById('cancelPhotoBtn').addEventListener('click', () => {
+        pendingPhotoDataUrl = null;
+        document.getElementById('photoCaptionForm').classList.add('hidden');
+      });
+      document.getElementById('photoCaptionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!pendingPhotoDataUrl) return;
+        const caption = document.getElementById('photoCaptionInput').value.trim() || 'Compartiendo un momento juntos';
+        state.moments.unshift({ id: 'm' + Date.now(), actor: state.activeActor, img: pendingPhotoDataUrl, caption, time: Date.now() });
+        state.moments = state.moments.slice(0, 6);
+        pendingPhotoDataUrl = null;
+        document.getElementById('photoCaptionForm').classList.add('hidden');
+        e.target.reset();
+        recordActivity(`Subió una foto: “${caption}”`);
+        renderMoments();
+        showToast('¡Foto del momento publicada!');
+      });
+
+      function renderMoments() {
+        const feed = document.getElementById('momentsFeed');
+        feed.innerHTML = '';
+        if (state.moments.length === 0) {
+          feed.innerHTML = '<div class="rounded-xl bg-celeste-50/70 border border-dashed border-celeste-300 p-3 text-center text-[11px] text-suave">Todavía no subieron fotos hoy. Tocá <strong>📸 Subir foto</strong> para compartir qué estás haciendo.</div>';
+          return;
+        }
+        state.moments.forEach((m) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl overflow-hidden border border-celeste-200 bg-celeste-50/50';
+          card.innerHTML = `
+            <img src="${m.img}" alt="${escapeHtml(m.caption)}" class="w-full max-h-56 object-cover" />
+            <div class="p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-celeste-600">${escapeHtml(actorName(m.actor))} · <span class="font-normal text-suave">${relativeTime(m.time)}</span></p>
+                <p class="text-xs text-tinta">${escapeHtml(m.caption)}</p>
+              </div>
+              <button type="button" data-del-moment="${escapeHtml(m.id)}" class="text-xs text-suave hover:text-red-600 px-1">✕</button>
+            </div>
+          `;
+          feed.appendChild(card);
+        });
+        feed.querySelectorAll('[data-del-moment]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.moments = state.moments.filter((x) => x.id !== btn.getAttribute('data-del-moment'));
+            saveState(); renderMoments();
+          });
+        });
+      }
+
+      // Mood & Check-in
+      function renderMood() {
+        document.querySelectorAll('.mood-chip').forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-mood') === state.mood));
+        document.getElementById('moodTip').textContent = MOOD_TIPS[state.mood] || MOOD_TIPS.cocido;
+      }
+      document.querySelectorAll('.mood-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mood = btn.getAttribute('data-mood');
+          recordActivity(`Clima de hoy: ${btn.textContent.trim()}`);
+          renderMood();
+        });
+      });
+
+      function renderCheckin() {
+        document.querySelectorAll('.checkin-btn').forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-checkin') === state.checkin));
+        document.getElementById('suggestedMsg').textContent = state.checkin && CHECKIN_MESSAGES[state.checkin]
+          ? CHECKIN_MESSAGES[state.checkin]
+          : 'Elegí un estado arriba para armar el mensaje.';
+      }
+      document.querySelectorAll('.checkin-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.checkin = btn.getAttribute('data-checkin');
+          recordActivity(`Estado: “${CHECKIN_LABELS[state.checkin]}”`);
+          renderCheckin();
+        });
+      });
+      document.getElementById('copyCheckinMsgBtn').addEventListener('click', () => {
+        copyText(CHECKIN_MESSAGES[state.checkin] || 'Te invito a amarnos hoy. ¿Cómo estás? 🤍', '¡Mensaje copiado!');
+      });
+
+      function renderActivityFeed() {
+        const feed = document.getElementById('activityFeed');
+        feed.innerHTML = '';
+        state.activityFeed.slice(0, 4).forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-start justify-between gap-2 p-2.5 rounded-xl bg-celeste-50/60 border border-celeste-100';
+          row.innerHTML = `<p class="text-[11px] text-tinta"><strong class="text-celeste-600">${escapeHtml(actorName(item.actor))}:</strong> ${escapeHtml(item.text)}</p><span class="text-[10px] font-semibold text-suave whitespace-nowrap">${relativeTime(item.time)}</span>`;
+          feed.appendChild(row);
+        });
+      }
+
+      // Reels & Habits
+      function renderReels() {
+        const c = document.getElementById('reelsList'); c.innerHTML = '';
+        state.reels.forEach((r) => {
+          const row = document.createElement('div');
+          row.className = `rounded-xl p-2.5 border flex items-center justify-between gap-2 ${r.seen ? 'bg-emerald-50 border-emerald-200 opacity-75' : 'bg-celeste-50/60 border-celeste-100'}`;
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <span class="text-[9px] font-bold uppercase text-celeste-600">${escapeHtml(r.tag)}</span>
+              <p class="text-xs font-medium text-tinta ${r.seen ? 'line-through text-suave' : ''}">${escapeHtml(r.title)}</p>
+              ${r.url ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-celeste-600 underline">Abrir TikTok ↗</a>` : ''}
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-reel-seen="${escapeHtml(r.id)}" class="px-2 py-1 rounded-full text-[10px] font-bold ${r.seen ? 'bg-emerald-600 text-white' : 'bg-white border border-celeste-200'}">${r.seen ? '✓' : 'Ver'}</button>
+              <button type="button" data-reel-del="${escapeHtml(r.id)}" class="text-xs text-suave px-1">✕</button>
+            </div>
+          `;
+          c.appendChild(row);
+        });
+        c.querySelectorAll('[data-reel-seen]').forEach((b) => b.addEventListener('click', () => {
+          const t = state.reels.find((x) => x.id === b.getAttribute('data-reel-seen'));
+          if (t) t.seen = !t.seen; saveState(); renderReels();
+        }));
+        c.querySelectorAll('[data-reel-del]').forEach((b) => b.addEventListener('click', () => {
+          state.reels = state.reels.filter((x) => x.id !== b.getAttribute('data-reel-del')); saveState(); renderReels();
+        }));
+      }
+      document.getElementById('addReelForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('reelTitleInput').value.trim(); if (!title) return;
+        state.reels.unshift({ id: 'r' + Date.now(), title, url: document.getElementById('reelUrlInput').value.trim(), tag: document.getElementById('reelTagInput').value, seen: false });
+        recordActivity(`Guardó un reel: “${title}”`); renderReels(); e.target.reset(); showToast('Reel guardado');
+      });
+
+      function renderHabits() {
+        const l = document.getElementById('habitsList'); l.innerHTML = '';
+        document.getElementById('habitCounter').textContent = `${state.habits.filter((h) => h.done).length}/${state.habits.length}`;
+        state.habits.forEach((h) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-sol-200';
+          row.innerHTML = `
+            <button type="button" data-ht="${escapeHtml(h.id)}" class="flex items-center gap-2 text-left flex-1">
+              <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${h.done ? 'bg-emerald-600 text-white' : 'border border-sol-400 text-transparent'}">✓</span>
+              <span class="text-xs ${h.done ? 'line-through text-suave' : 'text-tinta'}">${escapeHtml(h.text)}</span>
+            </button>
+            <button type="button" data-hd="${escapeHtml(h.id)}" class="text-xs text-suave px-1">✕</button>
+          `;
+          l.appendChild(row);
+        });
+        l.querySelectorAll('[data-ht]').forEach((b) => b.addEventListener('click', () => {
+          const t = state.habits.find((x) => x.id === b.getAttribute('data-ht'));
+          if (t) t.done = !t.done; saveState(); renderHabits();
+        }));
+        l.querySelectorAll('[data-hd]').forEach((b) => b.addEventListener('click', () => {
+          state.habits = state.habits.filter((x) => x.id !== b.getAttribute('data-hd')); saveState(); renderHabits();
+        }));
+      }
+      document.getElementById('addHabitForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('habitInput').value.trim(); if (!text) return;
+        state.habits.push({ id: 'h' + Date.now(), text, done: false }); saveState(); renderHabits(); e.target.reset();
+      });
+
+      // CASA: CONVIVENCIA & LIMPIEZA
+      function renderChores() {
+        const list = document.getElementById('choresList'); list.innerHTML = '';
+        const doneCount = state.chores.filter((c) => c.done).length;
+        document.getElementById('choreCounter').textContent = `${doneCount}/${state.chores.length}`;
+        state.chores.forEach((c) => {
+          const row = document.createElement('div');
+          row.className = `rounded-xl p-3 border flex items-center justify-between gap-2 ${c.done ? 'bg-emerald-50 border-emerald-200' : 'bg-celeste-50/50 border-celeste-100'}`;
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold text-tinta ${c.done ? 'line-through text-suave' : ''}">${escapeHtml(c.name)}</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-celeste-200 text-suave">${escapeHtml(c.freq || 'Semanal')}</span>
+                <button type="button" data-owner="${escapeHtml(c.id)}" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sol-100 border border-sol-300 text-tinta">
+                  Turno: ${escapeHtml(actorName(c.owner))} ↻
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-chore-done="${escapeHtml(c.id)}" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold ${c.done ? 'bg-emerald-600 text-white' : 'bg-white border border-celeste-300 text-celeste-600'}">${c.done ? '✓' : 'Hecho'}</button>
+              <button type="button" data-chore-del="${escapeHtml(c.id)}" class="text-xs text-suave px-1">✕</button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+        list.querySelectorAll('[data-owner]').forEach((btn) => btn.addEventListener('click', () => {
+          const c = state.chores.find((x) => x.id === btn.getAttribute('data-owner'));
+          if (c) {
+            const order = ['yo', 'pareja', 'ambos'];
+            c.owner = order[(order.indexOf(c.owner) + 1) % order.length];
+            saveState(); renderChores();
+          }
+        }));
+        list.querySelectorAll('[data-chore-done]').forEach((btn) => btn.addEventListener('click', () => {
+          const c = state.chores.find((x) => x.id === btn.getAttribute('data-chore-done'));
+          if (c) {
+            c.done = !c.done;
+            if (c.done) recordActivity(`Limpió/ordenó: ${c.name}`);
+            saveState(); renderChores();
+          }
+        }));
+        list.querySelectorAll('[data-chore-del]').forEach((btn) => btn.addEventListener('click', () => {
+          state.chores = state.chores.filter((x) => x.id !== btn.getAttribute('data-chore-del'));
+          saveState(); renderChores();
+        }));
+      }
+      document.getElementById('addChoreForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('choreNameInput').value.trim(); if (!name) return;
+        const freq = document.getElementById('choreFreqInput').value.trim() || 'Semanal';
+        state.chores.push({ id: 'c' + Date.now(), name, freq, owner: 'ambos', done: false });
+        recordActivity(`Sumó tarea de limpieza: ${name}`); renderChores(); e.target.reset(); showToast('Tarea sumada');
+      });
+
+      function renderRules() {
+        const list = document.getElementById('rulesList'); list.innerHTML = '';
+        state.rules.forEach((r) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-start justify-between gap-2 p-2.5 rounded-xl bg-white border border-sol-200';
+          row.innerHTML = `<p class="text-xs text-tinta">• ${escapeHtml(r.text)}</p><button type="button" data-rd="${escapeHtml(r.id)}" class="text-xs text-suave px-1">✕</button>`;
+          list.appendChild(row);
+        });
+        list.querySelectorAll('[data-rd]').forEach((b) => b.addEventListener('click', () => {
+          state.rules = state.rules.filter((x) => x.id !== b.getAttribute('data-rd')); saveState(); renderRules();
+        }));
+      }
+      document.getElementById('addRuleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('ruleInput').value.trim(); if (!text) return;
+        state.rules.push({ id: 'rl' + Date.now(), text }); saveState(); renderRules(); e.target.reset();
+      });
+
+      // FECHAS IMPORTANTES & CALENDARIO
+      function daysUntil(dateStr) {
+        const target = new Date(dateStr + 'T00:00:00');
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        return Math.ceil((target - today) / 86400000);
+      }
+      function renderDates() {
+        const list = document.getElementById('datesList'); list.innerHTML = '';
+        state.dates.forEach((d) => {
+          const diff = daysUntil(d.date);
+          const badge = diff === 0 ? '¡Es hoy!' : diff > 0 ? `Faltan ${diff} d` : `Hace ${Math.abs(diff)} d`;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-sol-200';
+          row.innerHTML = `
+            <div>
+              <p class="text-xs font-bold text-tinta">${escapeHtml(d.title)}</p>
+              <p class="text-[10px] text-suave">${escapeHtml(d.date)}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-celeste-100 text-celeste-600">${badge}</span>
+              <button type="button" data-dd="${escapeHtml(d.id)}" class="text-xs text-suave px-1">✕</button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+        list.querySelectorAll('[data-dd]').forEach((b) => b.addEventListener('click', () => {
+          state.dates = state.dates.filter((x) => x.id !== b.getAttribute('data-dd')); saveState(); renderDates();
+        }));
+      }
+      document.getElementById('addDateForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('dateTitleInput').value.trim();
+        const date = document.getElementById('dateValueInput').value;
+        if (!title || !date) return;
+        state.dates.push({ id: 'd' + Date.now(), title, date });
+        recordActivity(`Guardó fecha importante: ${title}`); renderDates(); e.target.reset(); showToast('Fecha guardada');
+      });
+
+      function renderCalendar() {
+        const y = state.calYear, m = state.calMonth;
+        document.getElementById('calMonthLabel').textContent = `${MONTHS_ES[m]} ${y}`;
+        const startOffset = (new Date(y, m, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const grid = document.getElementById('calendarGrid'); grid.innerHTML = '';
+        for (let i = 0; i < startOffset; i++) grid.appendChild(document.createElement('div'));
+        const tStr = todayIso();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const has = (state.learnings[iso] || []).length > 0;
+          const sel = iso === state.selectedDate;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `h-10 rounded-xl text-xs font-bold flex flex-col items-center justify-center border ${
+            sel ? 'bg-celeste-400 text-white border-celeste-500' : iso === tStr ? 'bg-sol-50 border-sol-400 text-tinta' : 'bg-celeste-50/50 border-celeste-100 text-tinta'
+          }`;
+          btn.innerHTML = `<span>${d}</span>${has ? `<span class="w-1.5 h-1.5 rounded-full ${sel ? 'bg-sol-300' : 'bg-sol-400'}"></span>` : '<span class="h-1.5"></span>'}`;
+          btn.addEventListener('click', () => { state.selectedDate = iso; saveState(); renderCalendar(); });
+          grid.appendChild(btn);
+        }
+        const [yy, mm, dd] = state.selectedDate.split('-');
+        document.getElementById('selectedDayTitle').textContent = `Aprendizajes del ${Number(dd)}/${Number(mm)}`;
+        const entries = state.learnings[state.selectedDate] || [];
+        document.getElementById('selectedDayCount').textContent = entries.length;
+        const dl = document.getElementById('dayLearningsList'); dl.innerHTML = '';
+        if (entries.length === 0) dl.innerHTML = '<p class="text-[11px] text-suave italic">Sin notas este día.</p>';
+        entries.forEach((en) => {
+          const row = document.createElement('div');
+          row.className = 'p-2.5 rounded-xl bg-white border border-celeste-200 flex justify-between gap-2 text-xs';
+          row.innerHTML = `<span><strong class="text-celeste-600">${escapeHtml(actorName(en.actor))}:</strong> ${escapeHtml(en.text)}</span><button type="button" data-dl="${escapeHtml(en.id)}" class="text-suave">✕</button>`;
+          dl.appendChild(row);
+        });
+        dl.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click', () => {
+          state.learnings[state.selectedDate] = (state.learnings[state.selectedDate] || []).filter((x) => x.id !== b.getAttribute('data-dl'));
+          saveState(); renderCalendar();
+        }));
+      }
+      document.getElementById('calPrevBtn').addEventListener('click', () => {
+        state.calMonth -= 1; if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; } saveState(); renderCalendar();
+      });
+      document.getElementById('calNextBtn').addEventListener('click', () => {
+        state.calMonth += 1; if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; } saveState(); renderCalendar();
+      });
+      document.getElementById('addLearningForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('learningInput').value.trim(); if (!text) return;
+        if (!state.learnings[state.selectedDate]) state.learnings[state.selectedDate] = [];
+        state.learnings[state.selectedDate].push({ id: 'l' + Date.now(), actor: state.activeActor, text });
+        recordActivity('Anotó un aprendizaje del otro'); renderCalendar(); e.target.reset(); showToast('Aprendizaje guardado');
+      });
+
+      // MENTE: INTELECTUAL & PREGUNTAS
+      function renderIdeas() {
+        const idx = state.featuredIdeaIndex % Math.max(1, state.ideas.length);
+        const feat = state.ideas[idx] || { cat: 'Idea', text: 'Agregá un tema para empezar.' };
+        document.getElementById('featuredIdeaTag').textContent = feat.cat;
+        document.getElementById('featuredIdeaText').textContent = feat.text;
+        const grid = document.getElementById('ideasGrid'); grid.innerHTML = '';
+        state.ideas.forEach((idea, i) => {
+          const card = document.createElement('div');
+          card.className = `p-3 rounded-xl border flex justify-between gap-2 ${i === idx ? 'bg-sol-50 border-sol-300' : 'bg-celeste-50/50 border-celeste-100'}`;
+          card.innerHTML = `<div class="text-xs"><span class="text-[9px] font-bold uppercase text-celeste-600 block">${escapeHtml(idea.cat)}</span>${escapeHtml(idea.text)}</div><button type="button" data-di="${escapeHtml(idea.id)}" class="text-xs text-suave">✕</button>`;
+          grid.appendChild(card);
+        });
+        grid.querySelectorAll('[data-di]').forEach((b) => b.addEventListener('click', () => {
+          state.ideas = state.ideas.filter((x) => x.id !== b.getAttribute('data-di')); state.featuredIdeaIndex = 0; saveState(); renderIdeas();
+        }));
+      }
+      document.getElementById('randomIdeaBtn').addEventListener('click', () => {
+        if (state.ideas.length <= 1) return;
+        state.featuredIdeaIndex = (state.featuredIdeaIndex + 1) % state.ideas.length; saveState(); renderIdeas();
+      });
+      document.getElementById('addIdeaForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('ideaTextInput').value.trim(); if (!text) return;
+        state.ideas.unshift({ id: 'i' + Date.now(), cat: document.getElementById('ideaCatInput').value, text });
+        state.featuredIdeaIndex = 0; recordActivity('Sumó un tema intelectual'); renderIdeas(); e.target.reset();
+      });
+
+      function renderQuestion() {
+        const q = state.questions[state.currentQIndex] || state.questions[0];
+        document.getElementById('qCounterLabel').textContent = `${state.currentQIndex + 1} / ${state.questions.length}`;
+        document.getElementById('qProgressBar').style.width = `${((state.currentQIndex + 1) / state.questions.length) * 100}%`;
+        document.getElementById('qBadge').textContent = `Pregunta ${state.currentQIndex + 1}`;
+        document.getElementById('qText').textContent = q.text;
+        const done = Boolean(state.doneQuestions[q.id]);
+        document.getElementById('qDoneIcon').textContent = done ? '✓' : '○';
+        document.getElementById('qDoneText').textContent = done ? 'Charlada' : 'Marcar';
+        document.getElementById('qDoneBtn').className = done
+          ? 'px-3 py-1 rounded-full text-[11px] font-bold border bg-emerald-100 border-emerald-300 text-emerald-800'
+          : 'px-3 py-1 rounded-full text-[11px] font-bold border bg-celeste-50 border-celeste-200 text-tinta';
+        document.getElementById('qNoteInput').value = state.notes[q.id] || '';
+        const ql = document.getElementById('questionsList'); ql.innerHTML = '';
+        state.questions.forEach((item, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full text-left p-2 rounded-xl border border-celeste-100 bg-celeste-50/50 text-xs flex gap-2';
+          b.innerHTML = `<span class="font-bold text-celeste-600">${i + 1}.</span><span>${escapeHtml(item.text)}</span>`;
+          b.addEventListener('click', () => {
+            state.currentQIndex = i; saveState(); renderQuestion();
+            document.getElementById('questionsListWrap').classList.add('hidden');
+            document.getElementById('questionCardWrap').classList.remove('hidden');
+          });
+          ql.appendChild(b);
+        });
+      }
+      document.getElementById('prevQBtn').addEventListener('click', () => { state.currentQIndex = (state.currentQIndex - 1 + state.questions.length) % state.questions.length; saveState(); renderQuestion(); });
+      document.getElementById('nextQBtn').addEventListener('click', () => { state.currentQIndex = (state.currentQIndex + 1) % state.questions.length; saveState(); renderQuestion(); });
+      document.getElementById('randomQBtn').addEventListener('click', () => { state.currentQIndex = Math.floor(Math.random() * state.questions.length); saveState(); renderQuestion(); });
+      document.getElementById('qDoneBtn').addEventListener('click', () => { const q = state.questions[state.currentQIndex]; state.doneQuestions[q.id] = !state.doneQuestions[q.id]; saveState(); renderQuestion(); });
+      document.getElementById('qNoteInput').addEventListener('input', (e) => { state.notes[state.questions[state.currentQIndex].id] = e.target.value; saveState(); });
+      document.getElementById('toggleListBtn').addEventListener('click', () => { document.getElementById('questionCardWrap').classList.add('hidden'); document.getElementById('questionsListWrap').classList.remove('hidden'); });
+      document.getElementById('closeListBtn').addEventListener('click', () => { document.getElementById('questionsListWrap').classList.add('hidden'); document.getElementById('questionCardWrap').classList.remove('hidden'); });
+
+      // PLANES: RETOS & TIMER
+      function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+      function stopTimer() { clearInterval(timerInterval); timerInterval = null; document.getElementById('timerStartBtn').textContent = 'Iniciar'; }
+      function configureTimer(seconds) {
+        stopTimer(); timerDuration = seconds || 0; timerRemaining = timerDuration;
+        document.getElementById('timerBox').classList.toggle('hidden', timerDuration <= 0);
+        if (timerDuration > 0) document.getElementById('timerDisplay').textContent = formatTime(timerRemaining);
+      }
+      document.getElementById('timerStartBtn').addEventListener('click', () => {
+        if (timerInterval) { stopTimer(); return; }
+        if (timerRemaining <= 0) timerRemaining = timerDuration;
+        document.getElementById('timerStartBtn').textContent = 'Pausar';
+        timerInterval = setInterval(() => {
+          timerRemaining -= 1; document.getElementById('timerDisplay').textContent = formatTime(Math.max(0, timerRemaining));
+          if (timerRemaining <= 0) { stopTimer(); showToast('⏰ ¡Tiempo!'); }
+        }, 1000);
+      });
+      document.getElementById('timerResetBtn').addEventListener('click', () => { stopTimer(); timerRemaining = timerDuration; document.getElementById('timerDisplay').textContent = formatTime(timerRemaining); });
+
+      function renderActiveChallenge() {
+        const c = state.challenges.find((x) => x.id === state.activeChallengeId);
+        const doneBtn = document.getElementById('activeChallengeDoneBtn');
+        if (!c) {
+          document.getElementById('activeChallengeTitle').textContent = 'Tocá para sortear';
+          document.getElementById('activeChallengeNum').textContent = '#--';
+          document.getElementById('activeChallengeDesc').textContent = 'Retos tranqui para disfrutar puertas adentro.';
+          doneBtn.classList.add('hidden'); configureTimer(0); return;
+        }
+        document.getElementById('activeChallengeTitle').textContent = c.title;
+        document.getElementById('activeChallengeNum').textContent = `#${c.id}`;
+        document.getElementById('activeChallengeDesc').textContent = c.desc;
+        doneBtn.classList.remove('hidden');
+        doneBtn.textContent = state.doneChallenges[c.id] ? '✓ Hecho' : 'Marcar';
+        configureTimer(c.timerSec);
+      }
+      function renderChallengesGrid() {
+        const grid = document.getElementById('challengesGrid'); grid.innerHTML = '';
+        state.challenges.filter((c) => {
+          const d = Boolean(state.doneChallenges[c.id]);
+          return state.challengeFilter === 'pending' ? !d : state.challengeFilter === 'done' ? d : true;
+        }).forEach((c) => {
+          const d = Boolean(state.doneChallenges[c.id]);
+          const card = document.createElement('div');
+          card.className = `card-white rounded-2xl p-3.5 flex items-start justify-between gap-2 ${d ? 'opacity-70' : ''}`;
+          card.innerHTML = `
+            <div><p class="text-xs font-bold text-celeste-600">${escapeHtml(c.id)}. ${escapeHtml(c.title)}</p><p class="text-xs text-tinta mt-0.5">${escapeHtml(c.desc)}</p></div>
+            <button type="button" data-ct="${escapeHtml(c.id)}" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold ${d ? 'bg-emerald-600 text-white' : 'bg-celeste-50 text-tinta'}">${d ? '✓' : 'Hecho'}</button>
+          `;
+          grid.appendChild(card);
+        });
+        grid.querySelectorAll('[data-ct]').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-ct'); state.doneChallenges[id] = !state.doneChallenges[id];
+          if (state.doneChallenges[id]) recordActivity(`Completó el reto #${id}`);
+          saveState(); renderActiveChallenge(); renderChallengesGrid();
+        }));
+      }
+      document.getElementById('spinChallengeBtn').addEventListener('click', () => {
+        const pending = state.challenges.filter((c) => !state.doneChallenges[c.id]);
+        const pool = pending.length ? pending : state.challenges;
+        state.activeChallengeId = pool[Math.floor(Math.random() * pool.length)].id;
+        saveState(); renderActiveChallenge();
+      });
+      document.getElementById('activeChallengeDoneBtn').addEventListener('click', () => {
+        if (!state.activeChallengeId) return;
+        state.doneChallenges[state.activeChallengeId] = !state.doneChallenges[state.activeChallengeId];
+        saveState(); renderActiveChallenge(); renderChallengesGrid();
+      });
+      document.querySelectorAll('.filter-btn').forEach((btn) => btn.addEventListener('click', () => {
+        state.challengeFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.className = b.getAttribute('data-filter') === state.challengeFilter
+            ? 'filter-btn px-3 py-1 rounded-full text-[11px] font-bold bg-celeste-400 text-white'
+            : 'filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-white border border-celeste-200 text-suave';
+        });
+        renderChallengesGrid();
+      }));
+
+      // Modals & helpers
+      const namesModal = document.getElementById('namesModal');
+      document.getElementById('editNamesBtn').addEventListener('click', () => {
+        document.getElementById('nameInput1').value = state.name1;
+        document.getElementById('nameInput2').value = state.name2;
+        namesModal.classList.remove('hidden');
+      });
+      document.getElementById('cancelNamesBtn').addEventListener('click', () => namesModal.classList.add('hidden'));
+      document.getElementById('namesForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.name1 = document.getElementById('nameInput1').value.trim() || 'Yo';
+        state.name2 = document.getElementById('nameInput2').value.trim() || 'Mi marido';
+        saveState(); renderNames(); namesModal.classList.add('hidden');
+      });
+
+      const inviteModal = document.getElementById('inviteModal');
+      document.getElementById('openInviteBtn').addEventListener('click', () => inviteModal.classList.remove('hidden'));
+      document.getElementById('closeInviteBtn').addEventListener('click', () => inviteModal.classList.add('hidden'));
+      document.getElementById('copyInviteBtn').addEventListener('click', () => copyText(document.getElementById('inviteMessageBox').value, '¡Mensaje copiado!'));
+
+      const confirmModal = document.getElementById('confirmModal');
+      document.getElementById('resetDataBtn').addEventListener('click', () => confirmModal.classList.remove('hidden'));
+      document.getElementById('cancelResetBtn').addEventListener('click', () => confirmModal.classList.add('hidden'));
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = defaultState(); saveState(); confirmModal.classList.add('hidden');
+        renderAll(); showToast('Prueba reiniciada');
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        const exportObj = Object.assign({}, state, { moments: `[${state.moments.length} fotos]` });
+        copyText(JSON.stringify(exportObj, null, 2), 'Borrador copiado');
+      });
+
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else fallbackCopy(text, msg);
+      }
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea'); ta.value = text;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(msg); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+      }
+
+      function renderAll() {
+        renderNames(); renderMoments(); renderMood(); renderCheckin(); renderActivityFeed();
+        renderReels(); renderHabits(); renderChores(); renderRules(); renderDates();
+        renderCalendar(); renderIdeas(); renderQuestion(); renderActiveChallenge(); renderChallengesGrid();
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
