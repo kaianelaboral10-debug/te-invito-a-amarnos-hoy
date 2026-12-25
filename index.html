@@ -4,43 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Te invito a amarnos hoy — App Celular (Prototipo)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            serif: ['Playfair Display', 'Georgia', 'serif'],
-          },
-          colors: {
-            celeste: {
-              50: '#f1f8fe',
-              100: '#e2f1fc',
-              200: '#c1e0f8',
-              300: '#98c7ef',
-              400: '#74acdf',
-              500: '#4f94d4',
-              600: '#2f72b5',
-            },
-            sol: {
-              50: '#fffbeb',
-              100: '#fff3c4',
-              200: '#ffe588',
-              300: '#ffd54f',
-              400: '#f6c431',
-              500: '#d99e00',
-            },
-            tinta: '#16324f',
-            suave: '#4b6580',
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%E2%99%A1%3C/text%3E%3C/svg%3E" />
   <style>
     html, body {
       min-height: 100%;
@@ -134,3 +98,540 @@
       padding: 9px 18px;
       border-radius: 9999px;
       font-weight: 600;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    * { box-sizing: border-box; }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, textarea:focus-visible {
+      outline: 3px solid #2f72b5;
+      outline-offset: 3px;
+    }
+    .app-shell {
+      width: min(100%, 560px);
+      min-height: 100svh;
+      margin: 0 auto;
+      padding-bottom: 100px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.74);
+      box-shadow: 0 0 50px rgba(47, 114, 181, 0.08);
+    }
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 24px 17px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 15px;
+      background: #edf6fd;
+      color: #2f72b5;
+      font-size: 1.25rem;
+    }
+    .brand-name { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; }
+    .brand-caption { margin: 3px 0 0; color: #4b6580; font-size: 0.7rem; }
+    .today-date { color: #4b6580; font-size: 0.76rem; text-align: right; }
+    main { padding: 0 20px; }
+    .screen { display: none; animation: enter 0.22s ease both; }
+    .screen.active { display: block; }
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .greeting { padding: 15px 3px 20px; }
+    .greeting-kicker {
+      margin: 0 0 9px;
+      color: #2f72b5;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .greeting h1 {
+      margin: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 8vw, 2.7rem);
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+    }
+    .greeting h1 span { color: #2f72b5; font-style: italic; }
+    .greeting-copy { margin: 10px 0 0; color: #4b6580; font-size: 0.88rem; line-height: 1.6; }
+    .invitation-card {
+      position: relative;
+      overflow: hidden;
+      padding: 23px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #eaf5fd, #f8fbff 68%, #fff8df);
+    }
+    .invitation-card::after {
+      content: '♡';
+      position: absolute;
+      right: 14px;
+      bottom: -38px;
+      color: rgba(79, 148, 212, 0.12);
+      font-family: Georgia, serif;
+      font-size: 9rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .invitation-label, .card-label {
+      margin: 0 0 10px;
+      color: #2f72b5;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .invitation-card h2 {
+      max-width: 340px;
+      margin: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      line-height: 1.22;
+    }
+    .invitation-card p:last-of-type {
+      max-width: 320px;
+      margin: 10px 0 18px;
+      color: #4b6580;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+    .primary-btn, .secondary-btn {
+      position: relative;
+      z-index: 1;
+      min-height: 44px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 14px;
+      background: #2f72b5;
+      color: white;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 5px 14px rgba(47, 114, 181, 0.2);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .primary-btn:hover, .secondary-btn:hover { background: #245f9a; transform: translateY(-1px); }
+    .secondary-btn { background: white; color: #2f72b5; border: 1px solid #cce3f6; box-shadow: none; }
+    .secondary-btn:hover { background: #f1f8fe; color: #245f9a; }
+    .content-card { margin-top: 16px; padding: 20px; border-radius: 21px; }
+    .card-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .card-title-row h2, .content-card h2 {
+      margin: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .card-subtitle { margin: 7px 0 0; color: #4b6580; font-size: 0.82rem; line-height: 1.55; }
+    .mood-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 17px; }
+    .mood-chip {
+      display: flex;
+      min-height: 65px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 2px;
+      border: 1px solid #d7e8f5;
+      border-radius: 14px;
+      background: white;
+      color: #4b6580;
+      font-size: 0.62rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .mood-emoji { font-size: 1.35rem; line-height: 1; }
+    .mood-chip.active, .checkin-btn.active { background: #fff3c4; color: #16324f; border-color: #e2af18; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; }
+    .saved-hint { margin: 0; color: #4b6580; font-size: 0.72rem; }
+    .saved-hint strong { color: #2f72b5; }
+    .section-heading { padding: 18px 2px 15px; }
+    .section-heading .greeting-kicker { margin-bottom: 7px; }
+    .section-heading h1 {
+      margin: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+    }
+    .section-heading p:last-child { margin: 7px 0 0; color: #4b6580; font-size: 0.84rem; line-height: 1.6; }
+    .prompt-box { margin-top: 17px; padding: 17px; border-radius: 16px; background: rgba(255,255,255,.76); }
+    .prompt-box p { margin: 0; color: #16324f; font-family: 'Playfair Display', Georgia, serif; font-size: 1.04rem; line-height: 1.55; }
+    .mood-large { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 15px 0 18px; }
+    .mood-large .mood-chip { min-height: 76px; font-size: 0.68rem; }
+    .field-label { display: block; margin: 18px 0 8px; font-size: 0.78rem; font-weight: 700; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      padding: 12px 13px;
+      border: 1px solid #cce3f6;
+      border-radius: 14px;
+      background: white;
+      color: #16324f;
+      font-size: 0.83rem;
+      line-height: 1.55;
+    }
+    textarea::placeholder { color: #8193a3; }
+    .full-btn { width: 100%; margin-top: 13px; }
+    .memory-form { margin-top: 16px; }
+    .memory-list { display: grid; gap: 10px; margin: 15px 0 0; padding: 0; list-style: none; }
+    .memory-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px; border: 1px solid #cce3f6; border-radius: 15px; background: white; }
+    .memory-item p { margin: 0; font-size: 0.84rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .memory-item time { display: block; margin-top: 5px; color: #4b6580; font-size: 0.68rem; }
+    .delete-memory { flex: 0 0 auto; border: 0; background: transparent; color: #4b6580; font-size: 1.05rem; }
+    .empty-state { padding: 24px 14px; color: #4b6580; text-align: center; font-size: 0.82rem; line-height: 1.6; }
+    .bottom-nav {
+      position: fixed;
+      z-index: 10;
+      bottom: 0;
+      left: 50%;
+      display: grid;
+      width: min(100%, 560px);
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 9px 15px calc(9px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+    }
+    .nav-btn {
+      display: flex;
+      min-height: 54px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: #71879a;
+      font-size: 0.66rem;
+      font-weight: 600;
+    }
+    .nav-icon { font-size: 1.18rem; line-height: 1; }
+    .nav-dot { width: 4px; height: 4px; border-radius: 50%; background: #2f72b5; opacity: 0; }
+    .nav-btn.active { color: #2f72b5; background: #edf6fd; }
+    .nav-btn.active .nav-dot { opacity: 1; }
+    .pulse-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #f6c431; vertical-align: 1px; }
+
+    @media (min-width: 700px) {
+      body { padding: 24px 0; }
+      .app-shell { min-height: calc(100svh - 48px); border: 1px solid rgba(204, 227, 246, .8); border-radius: 30px; }
+      .bottom-nav { bottom: 24px; border-radius: 0 0 30px 30px; }
+    }
+    @media (max-width: 360px) {
+      main { padding-inline: 14px; }
+      .mood-list, .mood-large { gap: 5px; }
+      .mood-chip { font-size: 0.56rem; }
+      .app-header { padding-inline: 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="arg-band" aria-hidden="true"></div>
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">♡</span>
+        <div>
+          <p class="brand-name">AMARNOS HOY</p>
+          <p class="brand-caption">un espacio para nosotros</p>
+        </div>
+      </div>
+      <time class="today-date" id="today-date"></time>
+    </header>
+
+    <main>
+      <section class="screen active" id="screen-hoy" aria-labelledby="greeting-title">
+        <div class="greeting">
+          <p class="greeting-kicker"><span class="pulse-dot"></span>Un día a la vez</p>
+          <h1 id="greeting-title">Hola, <span>amor.</span></h1>
+          <p class="greeting-copy">No hace falta una ocasión especial para elegirnos. ¿Nos regalamos un ratito hoy?</p>
+        </div>
+
+        <article class="invitation-card">
+          <p class="invitation-label">Tu invitación de hoy</p>
+          <h2 id="date-idea">Una caminata sin apuro y una charla de esas que hacen bien.</h2>
+          <p>Lo importante no es el plan, sino encontrarnos en medio de todo.</p>
+          <button class="primary-btn" id="new-idea" type="button">Dame otra idea <span aria-hidden="true">↗</span></button>
+        </article>
+
+        <article class="content-card card-white">
+          <div class="card-title-row">
+            <div>
+              <p class="card-label">Nuestro check-in</p>
+              <h2>¿Cómo estás hoy?</h2>
+              <p class="card-subtitle">Elegí lo que más se parece a vos en este momento.</p>
+            </div>
+            <span aria-hidden="true" style="font-size:1.4rem">☀️</span>
+          </div>
+          <div class="mood-list" data-mood-list aria-label="Elegí tu estado de ánimo">
+            <button class="mood-chip" type="button" data-mood="feliz" aria-pressed="false"><span class="mood-emoji">😊</span>Feliz</button>
+            <button class="mood-chip" type="button" data-mood="tranqui" aria-pressed="false"><span class="mood-emoji">😌</span>Tranqui</button>
+            <button class="mood-chip" type="button" data-mood="cansado" aria-pressed="false"><span class="mood-emoji">😴</span>Cansado</button>
+            <button class="mood-chip" type="button" data-mood="sensible" aria-pressed="false"><span class="mood-emoji">🥹</span>Sensible</button>
+            <button class="mood-chip" type="button" data-mood="a-full" aria-pressed="false"><span class="mood-emoji">🤩</span>A full</button>
+          </div>
+          <div class="card-footer">
+            <p class="saved-hint" id="checkin-status" aria-live="polite">Tu respuesta queda en este dispositivo.</p>
+            <button class="secondary-btn" id="save-checkin" type="button">Guardar</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="screen" id="screen-ritual" aria-labelledby="ritual-title" hidden>
+        <div class="section-heading">
+          <p class="greeting-kicker">Cinco minutos para nosotros</p>
+          <h1 id="ritual-title">Nuestro ritual</h1>
+          <p>Un momento para frenar, escucharnos y estar presentes.</p>
+        </div>
+        <article class="content-card card-celeste" style="margin-top:0">
+          <p class="card-label">La pregunta de hoy</p>
+          <h2>¿Qué cosa chiquita te hizo bien hoy?</h2>
+          <div class="prompt-box"><p>No hay respuestas correctas. Compartir también es una forma de abrazarnos.</p></div>
+          <label class="field-label" for="ritual-note">Quiero contarte...</label>
+          <textarea id="ritual-note" maxlength="280" placeholder="Escribí algo para compartir cuando estén juntos..."></textarea>
+          <button class="primary-btn full-btn" id="save-note" type="button">Guardar mi reflexión</button>
+          <p class="saved-hint" id="note-status" aria-live="polite" style="margin-top:10px"></p>
+        </article>
+        <article class="content-card card-sol">
+          <p class="card-label">Un recordatorio</p>
+          <h2>Escuchar para entender, no para responder.</h2>
+          <p class="card-subtitle">A veces, estar de verdad es el mejor regalo que podemos darnos.</p>
+        </article>
+      </section>
+
+      <section class="screen" id="screen-recuerdos" aria-labelledby="memories-title" hidden>
+        <div class="section-heading">
+          <p class="greeting-kicker">Nuestra pequeña colección</p>
+          <h1 id="memories-title">Recuerdos</h1>
+          <p>Guardemos esos momentos que queremos volver a visitar.</p>
+        </div>
+        <article class="content-card card-white" style="margin-top:0">
+          <p class="card-label">Sumar un recuerdo</p>
+          <form class="memory-form" id="memory-form">
+            <label class="field-label" for="memory-text">¿Qué quieren recordar?</label>
+            <textarea id="memory-text" maxlength="240" placeholder="Ese paseo, una frase, una tarde cualquiera..." required></textarea>
+            <button class="primary-btn full-btn" type="submit">Guardar recuerdo <span aria-hidden="true">♡</span></button>
+          </form>
+        </article>
+        <ul class="memory-list" id="memory-list" aria-live="polite"></ul>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-btn active" type="button" data-screen="hoy" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">☀</span><span>Hoy</span><span class="nav-dot"></span>
+      </button>
+      <button class="nav-btn" type="button" data-screen="ritual">
+        <span class="nav-icon" aria-hidden="true">♡</span><span>Ritual</span><span class="nav-dot"></span>
+      </button>
+      <button class="nav-btn" type="button" data-screen="recuerdos">
+        <span class="nav-icon" aria-hidden="true">✧</span><span>Recuerdos</span><span class="nav-dot"></span>
+      </button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      checkin: "amarnos-hoy-checkin",
+      note: "amarnos-hoy-note",
+      memories: "amarnos-hoy-memories",
+    };
+    const ideas = [
+      "Una caminata sin apuro y una charla de esas que hacen bien.",
+      "Preparar algo rico juntos, con música y sin mirar el reloj.",
+      "Dejar los celulares a un lado y contarnos lo mejor del día.",
+      "Buscar un lugar nuevo para ver el atardecer de la mano.",
+      "Elegir una peli, preparar pochoclos y quedarnos cerquita.",
+      "Salir a tomar algo y hacer de cuenta que es nuestra primera cita.",
+    ];
+    let selectedMood = "";
+    let toastTimer;
+
+    const today = new Date();
+    document.querySelector("#today-date").textContent = new Intl.DateTimeFormat("es-AR", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    }).format(today);
+
+    function readStorage(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value === null ? fallback : JSON.parse(value);
+      } catch {
+        showToast("No se pudo leer la información guardada en este dispositivo.");
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        showToast("No se pudo guardar. Revisá el espacio disponible del navegador.");
+        return false;
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.querySelector("#toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2500);
+    }
+
+    function todayKey() {
+      const date = new Date();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function selectMood(mood, root = document) {
+      selectedMood = mood;
+      root.querySelectorAll("[data-mood]").forEach((button) => {
+        const active = button.dataset.mood === mood;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.screen;
+        document.querySelectorAll(".screen").forEach((screen) => {
+          const active = screen.id === `screen-${target}`;
+          screen.classList.toggle("active", active);
+          screen.hidden = !active;
+        });
+        document.querySelectorAll(".nav-btn").forEach((navButton) => {
+          const active = navButton === button;
+          navButton.classList.toggle("active", active);
+          if (active) navButton.setAttribute("aria-current", "page");
+          else navButton.removeAttribute("aria-current");
+        });
+      });
+    });
+
+    document.querySelectorAll("[data-mood]").forEach((button) => {
+      button.addEventListener("click", () => selectMood(button.dataset.mood));
+    });
+
+    document.querySelector("#save-checkin").addEventListener("click", () => {
+      if (!selectedMood) {
+        showToast("Elegí cómo te sentís antes de guardar.");
+        return;
+      }
+      if (writeStorage(STORAGE_KEYS.checkin, { date: todayKey(), mood: selectedMood })) {
+        document.querySelector("#checkin-status").innerHTML = "<strong>Listo.</strong> Tu check-in de hoy quedó guardado.";
+        showToast("Check-in guardado en este dispositivo.");
+      }
+    });
+
+    document.querySelector("#new-idea").addEventListener("click", () => {
+      const currentIdea = document.querySelector("#date-idea").textContent;
+      const alternatives = ideas.filter((idea) => idea !== currentIdea);
+      document.querySelector("#date-idea").textContent = alternatives[Math.floor(Math.random() * alternatives.length)];
+    });
+
+    const savedCheckin = readStorage(STORAGE_KEYS.checkin, null);
+    if (savedCheckin && savedCheckin.date === todayKey()) {
+      selectMood(savedCheckin.mood);
+      document.querySelector("#checkin-status").innerHTML = "<strong>Listo.</strong> Tu check-in de hoy quedó guardado.";
+    }
+
+    const savedNote = readStorage(STORAGE_KEYS.note, null);
+    if (savedNote && savedNote.date === todayKey()) {
+      document.querySelector("#ritual-note").value = savedNote.text;
+      document.querySelector("#note-status").textContent = "Tu reflexión de hoy está guardada en este dispositivo.";
+    }
+    document.querySelector("#save-note").addEventListener("click", () => {
+      const text = document.querySelector("#ritual-note").value.trim();
+      if (!text) {
+        showToast("Escribí una reflexión antes de guardar.");
+        return;
+      }
+      if (writeStorage(STORAGE_KEYS.note, { date: todayKey(), text })) {
+        document.querySelector("#note-status").textContent = "Tu reflexión de hoy está guardada en este dispositivo.";
+        showToast("Reflexión guardada.");
+      }
+    });
+
+    function renderMemories() {
+      const list = document.querySelector("#memory-list");
+      const memories = readStorage(STORAGE_KEYS.memories, []);
+      list.replaceChildren();
+      if (!memories.length) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state card-celeste";
+        empty.textContent = "Todavía no guardaron recuerdos. Cuando llegue uno lindo, pueden dejarlo acá.";
+        list.append(empty);
+        return;
+      }
+      memories.forEach((memory) => {
+        const item = document.createElement("li");
+        item.className = "memory-item";
+        const content = document.createElement("div");
+        const text = document.createElement("p");
+        text.textContent = memory.text;
+        const date = document.createElement("time");
+        date.dateTime = memory.date;
+        date.textContent = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${memory.date}T12:00:00`));
+        content.append(text, date);
+        const remove = document.createElement("button");
+        remove.className = "delete-memory";
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Eliminar recuerdo");
+        remove.textContent = "×";
+        remove.addEventListener("click", () => {
+          const remaining = readStorage(STORAGE_KEYS.memories, []).filter((entry) => entry.id !== memory.id);
+          if (writeStorage(STORAGE_KEYS.memories, remaining)) {
+            renderMemories();
+            showToast("Recuerdo eliminado.");
+          }
+        });
+        item.append(content, remove);
+        list.append(item);
+      });
+    }
+
+    document.querySelector("#memory-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const field = document.querySelector("#memory-text");
+      const text = field.value.trim();
+      if (!text) return;
+      const memories = readStorage(STORAGE_KEYS.memories, []);
+      memories.unshift({ id: `${Date.now()}-${Math.random()}`, date: todayKey(), text });
+      if (writeStorage(STORAGE_KEYS.memories, memories)) {
+        field.value = "";
+        renderMemories();
+        showToast("Un recuerdo más para guardar.");
+      }
+    });
+    renderMemories();
+  </script>
+</body>
+</html>
